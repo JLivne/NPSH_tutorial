@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pump NPSH &amp; Smax Step-by-Step Tutorial – Global Control Engineering</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: #ffffff;
+      color: #222222;
+    }
+    .gce-npsh-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d9dfe6;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.06);
+      overflow: hidden;
+    }
+    .gce-npsh-header {
+      background: #ffffff;
+      border-top: 4px solid #1a5276;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .gce-npsh-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .gce-npsh-logo {
+      width: 48px;
+      height: 46px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .gce-npsh-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #1a5276;
+      margin: 0 0 2px 0;
+    }
+    .gce-npsh-header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.25;
+    }
+    .gce-npsh-sub {
+      margin: 3px 0 0 0;
+      font-size: 13px;
+      color: #555555;
+    }
+    .gce-npsh-reset {
+      background: #ffffff;
+      border: 1px solid #1a5276;
+      color: #1a5276;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .gce-npsh-reset:hover {
+      background: #1a5276;
+      color: #ffffff;
+    }
+    .gce-npsh-body {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 20px 24px;
+      background: #f7f9fb;
+    }
+    .gce-npsh-visual {
+      flex: 1 1 400px;
+      background: #ffffff;
+      border: 1px solid #d9dfe6;
+      border-radius: 4px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .gce-npsh-vis-title {
+      width: 100%;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4b5563;
+      margin: 0 0 8px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #eef1f4;
+    }
+    .gce-npsh-svg {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      display: block;
+    }
+    .gce-npsh-anim {
+      transition: y 0.8s cubic-bezier(0.22, 1, 0.36, 1), height 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gce-npsh-steps {
+      flex: 1 1 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .gce-npsh-step {
+      background: #ffffff;
+      border: 1px solid #d9dfe6;
+      border-left: 4px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 14px 16px;
+      transition: opacity 0.25s ease, border-color 0.25s ease;
+    }
+    .gce-npsh-step.is-locked {
+      opacity: 0.5;
+      background: #f1f5f9;
+      pointer-events: none;
+    }
+    .gce-npsh-step.is-active {
+      border-color: #1a5276;
+      border-left-color: #1a5276;
+      box-shadow: 0 2px 10px rgba(26, 82, 118, 0.1);
+    }
+    .gce-npsh-step.is-done {
+      border-left-color: #1e7e34;
+    }
+    .gce-npsh-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+    .gce-npsh-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e5e7eb;
+      color: #374151;
+      flex-shrink: 0;
+    }
+    .gce-npsh-step.is-active .gce-npsh-num {
+      background: #1a5276;
+      color: #ffffff;
+    }
+    .gce-npsh-step.is-done .gce-npsh-num {
+      background: #1e7e34;
+      color: #ffffff;
+    }
+    .gce-npsh-desc {
+      margin: 0 0 10px 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #4b5563;
+    }
+    .gce-npsh-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gce-npsh-input {
+      width: 112px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid #9ca3af;
+      border-radius: 4px;
+      color: #111827;
+      background: #ffffff;
+    }
+    .gce-npsh-input:focus {
+      outline: none;
+      border-color: #1a5276;
+      box-shadow: 0 0 0 2px rgba(26, 82, 118, 0.18);
+    }
+    .gce-npsh-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b5563;
+      min-width: 26px;
+    }
+    .gce-npsh-btn {
+      background: #1a5276;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .gce-npsh-btn:hover {
+      background: #133d58;
+    }
+    .gce-npsh-step.is-done .gce-npsh-btn {
+      background: #6b7280;
+    }
+    .gce-npsh-err {
+      display: none;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #b91c1c;
+    }
+    .gce-npsh-note {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #eef5fa;
+      border-left: 3px solid #1a5276;
+      font-size: 12.5px;
+      color: #1a5276;
+    }
+    .gce-npsh-step.is-done .gce-npsh-note {
+      display: block;
+    }
+    .gce-npsh-summary {
+      display: none;
+      background: #1a5276;
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 14px 16px;
+    }
+    .gce-npsh-summary.is-visible {
+      display: block;
+    }
+    .gce-npsh-summary h3 {
+      margin: 0 0 4px 0;
+      font-size: 15px;
+      color: #ffffff;
+    }
+    .gce-npsh-summary p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e2eef6;
+    }
+  </style>
+</head>
+<body>
+  <div class="gce-npsh-wrap">
+    <div class="gce-npsh-header">
+      <div class="gce-npsh-brand">
+        <img class="gce-npsh-logo" src="https://wp.com" alt="Global Control Engineering" />
+        <div>
+          <div class="gce-npsh-kicker">Global Control Engineering</div>
+          <h1>Pump NPSH &amp; S<sub>max</sub> Step-by-Step Tutorial</h1>
+          <p class="gce-npsh-sub">Complete each step in sequence and press <strong>Enter (&#8629;)</strong> to shift the water level.</p>
+        </div>
+      </div>
+      <button type="button" class="gce-npsh-reset" id="gce-npsh-reset">Restart Tutorial</button>
+    </div>
+
+    <div class="gce-npsh-body">
+      <!-- Left Panel: Pump Aligned to 0.0m + Tank with Internal Drop Suction Pipe -->
+      <div class="gce-npsh-visual">
+        <div class="gce-npsh-vis-title">Pump Centerline (0.0 m) &amp; Tank Water Column</div>
+        <svg class="gce-npsh-svg" viewBox="0 0 430 480" xmlns="http://w3.org">
+          <defs>
+            <linearGradient id="gce-water-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.78" />
+              <stop offset="100%" stop-color="#1a5276" stop-opacity="0.92" />
+            </linearGradient>
+            <linearGradient id="gce-metal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#94a3b8" />
+              <stop offset="50%" stop-color="#64748b" />
+              <stop offset="100%" stop-color="#334155" />
+            </linearGradient>
+            <linearGradient id="gce-slab" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d5dce2" />
+              <stop offset="100%" stop-color="#b8c3cc" />
+            </linearGradient>
+          </defs>
+
+          <!-- Tank Background Zones (+10m to 0m light blue, 0m to -10m warm sand) -->
+          <rect x="260" y="36" width="94" height="200" fill="#f0f7fc" />
+          <rect x="260" y="236" width="94" height="200" fill="#faf8f2" />
+
+          <!-- Dynamic Water Column (y=36 is +10m, y=236 is 0m, y=436 is -10m => 20px per meter) -->
+          <rect id="gce-water-rect" class="gce-npsh-anim" x="260" y="36" width="94" height="400" fill="url(#gce-water-fill)" />
+
+          <!-- Pump Centerline Datum (0.0 m at y=236) -->
+          <line x1="12" y1="236" x2="418" y2="236" stroke="#b91c1c" stroke-width="1.3" stroke-dasharray="5,4" />
+          <text x="14" y="229" font-size="10" font-weight="700" fill="#b91c1c">PUMP CENTERLINE (0.0 m)</text>
+
+          <!-- Raised Concrete Slab / Floor supporting pump so pump centerline = 0.0 m (y=236) -->
+          <rect x="14" y="274" width="142" height="162" fill="url(#gce-slab)" stroke="#64748b" stroke-width="1.4" />
+          <line x1="14" y1="281" x2="156" y2="281" stroke="#94a3b8" stroke-width="1" />
+          <text x="85" y="360" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">PUMP PAD / FLOOR</text>
+
+          <!-- Steel Baseplate -->
+          <rect x="22" y="267" width="124" height="7" fill="#334155" />
+
+          <!-- Smaller End-Suction Centrifugal Pump (Axis centered on y=236) -->
+          <!-- Electric Motor -->
+          <rect x="28" y="218" width="54" height="38" rx="3" fill="url(#gce-metal)" stroke="#1e293b" stroke-width="1.3" />
+          <line x1="34" y1="224" x2="76" y2="224" stroke="#1e293b" stroke-width="1.1" />
+          <line x1="34" y1="230" x2="76" y2="230" stroke="#1e293b" stroke-width="1.1" />
+          <line x1="34" y1="236" x2="76" y2="236" stroke="#1e293b" stroke-width="1.1" />
+          <line x1="34" y1="242" x2="76" y2="242" stroke="#1e293b" stroke-width="1.1" />
