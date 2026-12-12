@@ -305,27 +305,25 @@
             </linearGradient>
           </defs>
 
-          <!-- Tank background zones (+10m to 0m light blue, 0m to -10m light slate) -->
           <rect x="260" y="36" width="94" height="200" fill="#f0f9ff" />
           <rect x="260" y="236" width="94" height="200" fill="#f1f5f9" />
-
-          <!-- Dynamic water column (y=36 is +10m, y=236 is 0m, y=436 is -10m => 20px/m) -->
           <rect id="gce-water-rect" class="gce-anim" x="260" y="36" width="94" height="400" fill="url(#gce-water-fill)" />
 
-          <!-- Suction pipe entering tank at 0.0m (y=236), elbowing down inside tank to bottom foot valve -->
-          <path d="M 148 236 L 288 236 Q 296 236 296 244 L 296 408" fill="none" stroke="#334155" stroke-width="11" stroke-linejoin="round" />
-          <path d="M 148 236 L 288 236 Q 296 236 296 244 L 296 408" fill="none" stroke="url(#gce-pipe-grad)" stroke-width="7.5" stroke-linejoin="round" />
-          <!-- Pipe flange at tank wall (0.0m) -->
-          <rect x="255" y="224" width="6" height="24" rx="1" fill="#334155" />
-          <!-- Foot valve & strainer near tank bottom -->
-          <rect x="288" y="405" width="16" height="10" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.2" />
-          <polygon points="286,415 306,415 303,429 289,429" fill="#64748b" stroke="#1e293b" stroke-width="1.2" />
-          <line x1="291" y1="417" x2="291" y2="427" stroke="#1e293b" stroke-width="1" />
-          <line x1="296" y1="417" x2="296" y2="427" stroke="#1e293b" stroke-width="1" />
-          <line x1="301" y1="417" x2="301" y2="427" stroke="#1e293b" stroke-width="1" />
+          <line x1="12" y1="236" x2="418" y2="236" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="5,4" />
+          <text x="14" y="229" font-size="10" font-weight="700" fill="#dc2626">PUMP CENTERLINE (0.0 m)</text>
 
-          <!-- Tank walls & rim -->
-          <rect x="256" y="31" width="102" height="5" rx="1" fill="#475569" />
-          <path d="M 260 36 L 260 436 L 354 436 L 354 36" fill="none" stroke="#334155" stroke-width="2.2" />
+          <rect x="14" y="274" width="142" height="162" fill="url(#gce-slab)" stroke="#64748b" stroke-width="1.4" />
+          <line x1="14" y1="281" x2="156" y2="281" stroke="#94a3b8" stroke-width="1" />
+          <text x="85" y="360" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">PUMP SLAB</text>
 
-          <!-- Centerline datum (0.0 m at y=236) -->
+          <rect x="22" y="267" width="124" height="7" fill="#334155" />
+          <rect x="28" y="218" width="54" height="38" rx="3" fill="url(#gce-metal)" stroke="#1e293b" stroke-width="1.3" />
+          <line x1="34" y1="224" x2="76" y2="224" stroke="#1e293b" stroke-width="1.1" />
+          <line x1="34" y1="230" x2="76" y2="230" stroke="#1e293b" stroke-width="1.1" />
+          <line x1="34" y1="236" x2="76" y2="236" stroke="#1e293b" stroke-width="1.1" />
+          <line x1="34" y1="242" x2="76" y2="242" stroke="#1e293b" stroke-width="1.1" />
+          <line x1="34" y1="248" x2="76" y2="248" stroke="#1e293b" stroke-width="1.1" />
+          <rect x="44" y="208" width="18" height="10" rx="1" fill="#475569" stroke="#1e293b" stroke-width="1.2" />
+          <polygon points="33,256 43,256 46,267 30,267" fill="#334155" />
+          <polygon points="67,256 77,256 80,267 64,267" fill="#334155" />
+          <rect x="82" y="230" width="16" height="12" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2" />
